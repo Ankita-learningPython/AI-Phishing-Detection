@@ -3,8 +3,8 @@ import joblib
 import gradio as gr
 
 ROOT = Path(__file__).resolve().parent
-model = joblib.load(ROOT / "models" / "phishing_model.pkl")
-vectorizer = joblib.load(ROOT / "models" / "tfidf_vectorizer.pkl")
+model = joblib.load(ROOT / "phishing_model.pkl")
+vectorizer = joblib.load(ROOT / "tfidf_vectorizer.pkl")
 
 def detect_message(message):
     if not message or not message.strip():
