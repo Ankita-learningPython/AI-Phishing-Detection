@@ -13,6 +13,10 @@ def detect_message(message):
     x = vectorizer.transform([message.strip()])
     label = model.predict(x)[0].lower()
     score = float(max(model.predict_proba(x)[0]) * 100)
+class_scores = "\n".join(
+    f"{str(cls).upper()}: {prob * 100:.2f}%"
+    for cls, prob in zip(model.classes_, model.predict_proba(x)[0])
+)
     descriptions = {
         "ham": "No spam-like pattern detected by the model.",
         "spam": "Potential spam message detected.",
