@@ -10,23 +10,32 @@ vectorizer = joblib.load(ROOT / "tfidf_vectorizer.pkl")
 def detect_message(message):
     if not message or not message.strip():
         return "Please enter a message.", "No message was provided."
+
     x = vectorizer.transform([message.strip()])
     label = model.predict(x)[0].lower()
-    score = float(max(model.predict_proba(x)[0]) * 100)
-class_scores = "\n".join(
-    f"{str(cls).upper()}: {prob * 100:.2f}%"
-    for cls, prob in zip(model.classes_, model.predict_proba(x)[0])
-)
+    probabilities = model.predict_proba(x)[0]
+    score = float(max(probabilities) * 100)
+
+    class_scores = "\n".join(
+        f"{str(cls).upper()}: {prob * 100:.2f}%"
+        for cls, prob in zip(model.classes_, probabilities)
+    )
+
     descriptions = {
         "ham": "No spam-like pattern detected by the model.",
         "spam": "Potential spam message detected.",
         "smishing": "Potential phishing SMS detected."
     }
-    note = (f"{descriptions.get(label, 'Prediction generated.')}\n"
-            f"Model score: {score:.1f}%\n\n"
-            "This is an educational prototype. A HAM result does not guarantee "
-            "safety. Do not open unexpected links or share OTPs, passwords, "
-            "or banking details.")
+
+    note = (
+        f"{descriptions.get(label, 'Prediction generated.')}\n"
+        f"Model score: {score:.1f}%\n"
+        f"Class probabilities:\n{class_scores}\n\n"
+        "This is an educational prototype. A HAM result does not guarantee "
+        "safety. Do not open unexpected links or share OTPs, passwords, "
+        "or banking details."
+    )
+
     return label.upper(), note
 
 demo = gr.Interface(
